@@ -1,0 +1,504 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaderboard</title>
+
+<style>
+:root {
+  --bg: #101018;
+  --card: #fff;
+  --text: #171721;
+  --accent: #ff8c42;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 25px 16px 45px;
+  background: var(--bg);
+  color: white;
+  font-family: system-ui, sans-serif;
+}
+
+.app {
+  max-width: 550px;
+  margin: auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 10px;
+}
+
+.brand {
+  font-weight: 900;
+  letter-spacing: 2px;
+  font-size: 13px;
+}
+
+button {
+  border: none;
+  border-radius: 30px;
+  padding: 12px 17px;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.edit-btn { background: #30303b; color: white; }
+.share-btn { background: #168ff0; color: white; }
+
+.board {
+  background: var(--card);
+  color: var(--text);
+  border-radius: 30px;
+  padding: 35px 17px 30px;
+  min-height: 570px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h1 {
+  text-align: center;
+  margin: 12px 0 0;
+  font-size: 32px;
+  font-weight: 950;
+  overflow-wrap: anywhere;
+}
+
+.subtitle {
+  color: #777;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  margin: 9px 0 0;
+}
+
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  margin: auto 0;
+  padding: 35px 0 25px;
+}
+
+.place {
+  flex: 1;
+  min-width: 0;
+  max-width: 145px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.person {
+  text-align: center;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.person strong {
+  display: block;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.person span {
+  color: #777;
+  font-size: 12px;
+}
+
+.photo {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border: 4px solid white;
+  border-radius: 15px;
+  background: #eee;
+  display: block;
+}
+
+.block {
+  width: 100%;
+  margin-top: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 15px;
+  font-size: 34px;
+  font-weight: 950;
+  border: 3px solid #222;
+  border-radius: 10px 10px 4px 4px;
+}
+
+.first .block {
+  height: 100px;
+  background: #ffd447;
+}
+
+.second .block {
+  height: 72px;
+  background: #b9d9ff;
+}
+
+.third .block {
+  height: 52px;
+  background: #ffb18e;
+}
+
+.first .photo { border-color: #ffd447; }
+.second .photo { border-color: #b9d9ff; }
+.third .photo { border-color: #ffb18e; }
+
+.medal {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.footer {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 850;
+  margin-top: 8px;
+}
+
+/* EDITOR */
+
+.editor {
+  display: none;
+  background: #20202b;
+  border-radius: 23px;
+  padding: 20px;
+  margin-top: 18px;
+}
+
+.editor.open { display: block; }
+
+.editor h2 { margin-top: 0; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 14px 0;
+}
+
+label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #bbb;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 11px;
+  border: 1px solid #444;
+  background: #30303b;
+  color: white;
+  font: inherit;
+}
+
+input[type=file] {
+  font-size: 12px;
+}
+
+.person-editor {
+  border: 1px solid #444;
+  border-radius: 15px;
+  padding: 13px;
+  margin: 14px 0;
+}
+
+.person-editor h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.save-btn {
+  background: #168ff0;
+  color: white;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.reset-btn {
+  background: #393945;
+  color: white;
+  width: 100%;
+  margin-top: 9px;
+}
+
+.color-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.color-options button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 3px solid white;
+}
+
+</style>
+</head>
+
+<body>
+
+<main class="app">
+
+<header>
+  <div class="brand">LEADERBOARD</div>
+  <div>
+    <button class="edit-btn" onclick="toggleEditor()">Edit</button>
+    <button class="share-btn" onclick="shareBoard()">Share ↗</button>
+  </div>
+</header>
+
+<section class="board" id="board">
+
+  <h1 id="title">Leaderboard</h1>
+  <p class="subtitle" id="subtitle">Top 3 • This week</p>
+
+  <div class="podium">
+
+    <div class="place second">
+      <div class="person">
+        <strong id="name2">Alex</strong>
+        <span id="score2">820 points</span>
+      </div>
+      <img class="photo" id="photo2"
+        src="https://placehold.co/300x300/b9d9ff/222?text=2">
+      <div class="block">2</div>
+    </div>
+
+    <div class="place first">
+      <div class="person">
+        <div class="medal">★</div>
+        <strong id="name1">Sam</strong>
+        <span id="score1">1,240 points</span>
+      </div>
+      <img class="photo" id="photo1"
+        src="https://placehold.co/300x300/ffd447/222?text=1">
+      <div class="block">1</div>
+    </div>
+
+    <div class="place third">
+      <div class="person">
+        <strong id="name3">Jamie</strong>
+        <span id="score3">690 points</span>
+      </div>
+      <img class="photo" id="photo3"
+        src="https://placehold.co/300x300/ffb18e/222?text=3">
+      <div class="block">3</div>
+    </div>
+
+  </div>
+
+  <div class="footer" id="footer">
+    Great job, everyone!
+  </div>
+
+</section>
+
+<section class="editor" id="editor">
+
+<h2>Edit leaderboard</h2>
+
+<div class="field">
+  <label>LEADERBOARD TITLE</label>
+  <input id="titleInput" value="Leaderboard">
+</div>
+
+<div class="field">
+  <label>SUBTITLE</label>
+  <input id="subtitleInput" value="Top 3 • This week">
+</div>
+
+<div id="people"></div>
+
+<div class="field">
+  <label>FOOTER TEXT</label>
+  <input id="footerInput" value="Great job, everyone!">
+</div>
+
+<div class="field">
+  <label>BACKGROUND COLOR</label>
+  <div class="color-options">
+    <button style="background:#fff" onclick="setBackground('#ffffff')"></button>
+    <button style="background:#ffe0e8" onclick="setBackground('#ffe0e8')"></button>
+    <button style="background:#e2edff" onclick="setBackground('#e2edff')"></button>
+    <button style="background:#e1f7e9" onclick="setBackground('#e1f7e9')"></button>
+    <button style="background:#fff0c9" onclick="setBackground('#fff0c9')"></button>
+    <button style="background:#eadfff" onclick="setBackground('#eadfff')"></button>
+  </div>
+</div>
+
+<div class="field">
+  <label>ACCENT COLOR</label>
+  <div class="color-options">
+    <button style="background:#ff8c42" onclick="setAccent('#ff8c42')"></button>
+    <button style="background:#ff4e83" onclick="setAccent('#ff4e83')"></button>
+    <button style="background:#168ff0" onclick="setAccent('#168ff0')"></button>
+    <button style="background:#24b879" onclick="setAccent('#24b879')"></button>
+    <button style="background:#9b6bff" onclick="setAccent('#9b6bff')"></button>
+    <button style="background:#e9b923" onclick="setAccent('#e9b923')"></button>
+  </div>
+</div>
+
+<button class="save-btn" onclick="applyChanges()">
+  Apply changes
+</button>
+
+<button class="reset-btn" onclick="resetBoard()">
+  Reset
+</button>
+
+</section>
+</main>
+
+<script>
+
+const defaults = {
+  title: "Leaderboard",
+  subtitle: "Top 3 • This week",
+  footer: "Great job, everyone!",
+  name1: "Sam",
+  score1: "1,240 points",
+  name2: "Alex",
+  score2: "820 points",
+  name3: "Jamie",
+  score3: "690 points"
+};
+
+const people = document.getElementById("people");
+
+// Create editing fields for all three positions.
+
+[1,2,3].forEach(number => {
+  people.innerHTML += `
+    <div class="person-editor">
+      <h3>${number === 1 ? "🥇" : number === 2 ? "🥈" : "🥉"} Position ${number}</h3>
+
+      <div class="field">
+        <label>NAME</label>
+        <input id="name${number}Input" value="${defaults["name"+number]}">
+      </div>
+
+      <div class="field">
+        <label>SCORE</label>
+        <input id="score${number}Input" value="${defaults["score"+number]}">
+      </div>
+
+      <div class="field">
+        <label>UPLOAD IMAGE</label>
+        <input type="file" accept="image/*"
+          onchange="uploadPhoto(${number},this)">
+      </div>
+    </div>
+  `;
+});
+
+function toggleEditor() {
+  document.getElementById("editor").classList.toggle("open");
+}
+
+function uploadPhoto(number, input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    document.getElementById("photo"+number).src = reader.result;
+  };
+
+  reader.readAsDataURL(file);
+}
+
+function applyChanges() {
+  ["title","subtitle","footer"].forEach(key => {
+    const input = document.getElementById(key+"Input");
+    document.getElementById(key).textContent =
+      input.value || defaults[key];
+  });
+
+  [1,2,3].forEach(number => {
+    document.getElementById("name"+number).textContent =
+      document.getElementById("name"+number+"Input").value;
+
+    document.getElementById("score"+number).textContent =
+      document.getElementById("score"+number+"Input").value;
+  });
+}
+
+function setBackground(color) {
+  document.querySelector(".board").style.background = color;
+}
+
+function setAccent(color) {
+  document.documentElement.style.setProperty("--accent",color);
+  document.querySelector(".share-btn").style.background = color;
+}
+
+function resetBoard() {
+  Object.keys(defaults).forEach(key => {
+    const input = document.getElementById(key+"Input");
+    const output = document.getElementById(key);
+
+    input.value = defaults[key];
+    output.textContent = defaults[key];
+  });
+
+  [1,2,3].forEach(number => {
+    const photo = document.getElementById("photo"+number);
+    photo.src = `https://placehold.co/300x300/${["ffd447","b9d9ff","ffb18e"][number-1]}/222?text=${number}`;
+  });
+
+  setBackground("#ffffff");
+  setAccent("#ff8c42");
+}
+
+async function shareBoard() {
+  const text = [
+    document.getElementById("title").textContent,
+    document.getElementById("subtitle").textContent,
+    ...[1,2,3].map(n =>
+      `${n}. ${document.getElementById("name"+n).textContent} - ${document.getElementById("score"+n).textContent}`
+    ),
+    document.getElementById("footer").textContent
+  ].join("\n");
+
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: "Leaderboard",
+        text: text
+      });
+    } else {
+      await navigator.clipboard.writeText(text);
+      alert("Leaderboard copied!");
+    }
+  } catch(error) {
+    if(error.name !== "AbortError") {
+      alert("Sharing unavailable.");
+    }
+  }
+}
+
+</script>
+
+</body>
+</html>
